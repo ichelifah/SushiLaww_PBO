@@ -12,6 +12,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+/**
+ * Menyimpan dan mengelola data bersama aplikasi SushiLaww,
+ * termasuk bahan baku, menu, kasir, dan laporan penjualan.
+ */
 // Tempat menyimpan data yang dipakai bersama oleh GUI dan console
 public class SushiLawwData {
 
@@ -20,6 +24,9 @@ public class SushiLawwData {
     public static LaporanPenjualan laporan = new LaporanPenjualan();
     public static Kasir kasir = new Kasir("Admin");
 
+    /**
+ * Memuat data tersimpan atau membuat data awal jika belum tersedia.
+ */
     // Mencegah data awal dibuat berulang kali
     public static void inisialisasi() {
         if (!daftarMenu.isEmpty()) {
@@ -31,6 +38,9 @@ public class SushiLawwData {
         }
     }
 
+    /**
+ * Mengisi aplikasi dengan data awal bahan baku dan menu.
+ */
     public static void isiDataAwal() {
         BahanBaku nasi = new BahanBaku("B01", "Nasi Sushi", "gram", 5000, 1000);
         BahanBaku nori = new BahanBaku("B02", "Nori", "lembar", 100, 20);
@@ -64,6 +74,12 @@ public class SushiLawwData {
         daftarMenu.add(kappaMaki);
     }
 
+    /**
+ * Mencari bahan baku berdasarkan kode.
+ *
+ * @param kode kode bahan baku
+ * @return bahan baku yang ditemukan atau null
+ */
     public static BahanBaku cariBahan(String kode) {
         for (BahanBaku b : daftarBahan) {
             if (b.getKode().equals(kode)) {
@@ -73,6 +89,12 @@ public class SushiLawwData {
         return null;
     }
 
+   /**
+ * Mencari menu atau bahan baku berdasarkan kode produk.
+ *
+ * @param kode kode produk
+ * @return produk yang ditemukan atau null
+ */
     // Hasilnya bisa Menu atau BahanBaku, tipe datanya Produk (Polymorphism, Pert. 7)
     public static Produk cariProduk(String kode) {
         for (Menu m : daftarMenu) {
@@ -88,6 +110,12 @@ public class SushiLawwData {
         return null;
     }
 
+    /**
+ * Membuat kode produk baru berdasarkan kode terbesar yang tersedia.
+ *
+ * @param huruf awalan kode produk
+ * @return kode baru
+ */
     // Kode baru = nomor kode terbesar + 1, biar tidak bentrok kalau ada data yang dihapus
     public static String buatKodeBaru(String huruf) {
         int terbesar = 0;
@@ -107,6 +135,11 @@ public class SushiLawwData {
 
     // ================= FILE I/O (Pert. 11) =================
 
+    /**
+ * Menyimpan data bahan, menu, dan laporan menggunakan serialization.
+ *
+ * @throws IOException jika terjadi kesalahan saat menyimpan data
+ */
     // Serialization: simpan objek ke file .dat
     public static void simpanData() throws IOException {
         FileOutputStream fileKeluar = new FileOutputStream("sushilaww_data.dat");
@@ -117,6 +150,11 @@ public class SushiLawwData {
         mesinPembeku.close();
     }
 
+    /**
+ * Membaca data tersimpan menggunakan deserialization.
+ *
+ * @return true jika data berhasil dimuat, false jika gagal
+ */
     // Deserialization: baca lagi objek dari file .dat
     public static boolean muatData() {
         try {
@@ -139,6 +177,12 @@ public class SushiLawwData {
         }
     }
 
+    /**
+ * Menambahkan catatan perubahan stok ke file riwayat.
+ *
+ * @param isi informasi perubahan stok
+ * @throws IOException jika terjadi kesalahan penulisan file
+ */
     // Menulis riwayat stok ke file teks (true = ditambah di bawah, bukan ditimpa)
     public static void tulisRiwayat(String isi) throws IOException {
         FileWriter pipaTulis = new FileWriter("riwayat_stok.txt", true);
@@ -146,6 +190,12 @@ public class SushiLawwData {
         pipaTulis.close();
     }
 
+    /**
+ * Membaca seluruh isi riwayat perubahan stok.
+ *
+ * @return isi riwayat stok
+ * @throws FileNotFoundException jika file riwayat tidak ditemukan
+ */
     // Membaca file teks baris per baris pakai Scanner
     public static String bacaRiwayat() throws FileNotFoundException {
         File file = new File("riwayat_stok.txt");
@@ -158,6 +208,12 @@ public class SushiLawwData {
         return isi;
     }
 
+    /**
+ * Menyimpan isi laporan penjualan ke file teks.
+ *
+ * @param isi teks laporan yang akan disimpan
+ * @throws IOException jika terjadi kesalahan penulisan file
+ */
     public static void simpanLaporanKeFile(String isi) throws IOException {
         FileWriter pipaTulis = new FileWriter("laporan_penjualan.txt");
         pipaTulis.write(isi);

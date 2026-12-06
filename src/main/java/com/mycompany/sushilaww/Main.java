@@ -4,8 +4,19 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+/**
+ * Class utama versi console SushiLaww yang menyediakan
+ * fitur pengelolaan stok, transaksi, dan laporan penjualan.
+ */
 // Versi console SushiLaww (versi GUI ada di SushiLawwApp)
 public class Main {
+    
+    /**
+ * Menjalankan aplikasi dan menampilkan menu utama
+ * untuk mengakses fitur SushiLaww.
+ *
+ * @param args argumen program
+ */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
@@ -94,6 +105,13 @@ public class Main {
         scanner.close();
     }
 
+    /**
+ * Memproses pesanan pelanggan, memeriksa stok,
+ * dan menyimpan transaksi ke laporan penjualan.
+ *
+ * @param scanner untuk membaca input pengguna
+ * @param daftarMenu daftar menu yang tersedia
+ */
     // Membuat satu transaksi: pilih menu, cek stok, kurangi stok, simpan
     private static void prosesTransaksi(Scanner scanner, ArrayList<Menu> daftarMenu) {
         Transaksi transaksi = new Transaksi();
@@ -141,6 +159,9 @@ public class Main {
         }
     }
 
+    /**
+ * Menyimpan data aplikasi ke dalam file.
+ */
     private static void simpan() {
         try {
             SushiLawwData.simpanData();
@@ -149,6 +170,13 @@ public class Main {
         }
     }
 
+    /**
+ * Membaca input angka dari pengguna dan menangani
+ * kesalahan jika input bukan berupa angka.
+ *
+ * @param scanner untuk membaca input
+ * @return angka hasil input atau -1 jika input tidak valid
+ */
     // Membaca angka dengan aman agar program tidak error jika user mengetik huruf
     private static int bacaAngka(Scanner scanner) {
         try {

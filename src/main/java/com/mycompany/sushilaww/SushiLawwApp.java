@@ -24,11 +24,17 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/**
+ * Class utama aplikasi SushiLaww berbasis JavaFX.
+ * Mengatur tampilan dan interaksi pengguna dengan fitur aplikasi.
+ */
 public class SushiLawwApp extends Application {
 
     // Satu Scene dipakai terus, yang diganti cuma isinya (root)
     private Scene scene;
-
+    private MenuController menuController;
+    private TransaksiController transaksiController;
+    private StokController stokController;
     // Transaksi yang sedang diisi di halaman Transaksi
     private Transaksi transaksiAktif = new Transaksi();
 
@@ -38,19 +44,44 @@ public class SushiLawwApp extends Application {
 
     // Array pilihan satuan (Pert. 2)
     private String[] daftarSatuan = {"gram", "kg", "lembar", "ml", "pcs"};
-
+    private static final double LEBAR_JENDELA = 900;
+    private static final double TINGGI_JENDELA = 620;
+    private static final int MIN_PORSI = 1;
+private static final int MAX_PORSI = 100;
+    
+    /**
+ * Menginisialisasi data, controller, dan tampilan awal aplikasi.
+ *
+ * @param stage jendela utama aplikasi
+ */
     @Override
     public void start(Stage stage) {
         SushiLawwData.inisialisasi();
-
-        scene = new Scene(buatHalamanAwal(), 900, 620);
-
+        transaksiController = new TransaksiController(
+        SushiLawwData.kasir,
+        SushiLawwData.laporan
+        );
+        
+        stokController = new StokController();
+        menuController = new MenuController();
+        
+        scene = new Scene(
+        buatHalamanAwal(),
+        LEBAR_JENDELA,
+        TINGGI_JENDELA
+        );
+        
         stage.setTitle("SushiLaww - Aplikasi Restoran");
         stage.setScene(scene);
         stage.setResizable(false);
         stage.show();
     }
 
+    /**
+ * Membuat halaman utama yang menampilkan menu navigasi aplikasi.
+ *
+ * @return tampilan halaman utama
+ */
     // ===================== HALAMAN AWAL =====================
     private VBox buatHalamanAwal() {
 
@@ -136,6 +167,11 @@ public class SushiLawwApp extends Application {
         return layout;
     }
 
+    /**
+ * Membuat halaman untuk mengelola pesanan dan transaksi pelanggan.
+ *
+ * @return tampilan halaman transaksi
+ */
     // ===================== HALAMAN TRANSAKSI =====================
     private VBox buatHalamanTransaksi() {
 
@@ -196,11 +232,15 @@ public class SushiLawwApp extends Application {
 
             try {
                 int porsi = Integer.parseInt(jumlahText);
-                if (porsi < 1 || porsi > 100) {
-                    tampilkanAlert(AlertType.WARNING, "Peringatan", "Jumlah porsi harus 1 sampai 100!");
+                if (porsi < MIN_PORSI || porsi > MAX_PORSI) {
+                    tampilkanAlert(
+                            AlertType.WARNING,
+                            "Peringatan",
+                            "Jumlah porsi harus " + MIN_PORSI + " sampai " + MAX_PORSI + "!"
+                    );
                     return;
                 }
-                transaksiAktif.tambahPesanan(menu, porsi);
+                transaksiController.tambahPesanan(transaksiAktif, menu, porsi);
                 inputJumlah.clear();
                 perbaruiTransaksi(areaPesanan, areaBahan, labelTotal);
 
@@ -210,14 +250,14 @@ public class SushiLawwApp extends Application {
         });
 
         btnHapus.setOnAction(event -> {
-            transaksiAktif.hapusPesananTerakhir();
+            transaksiController.hapusPesananTerakhir(transaksiAktif);
             perbaruiTransaksi(areaPesanan, areaBahan, labelTotal);
         });
 
         btnSimpan.setOnAction(event -> {
             try {
                 // Stok dicek dulu, kalau cukup baru dikurangi otomatis
-                SushiLawwData.kasir.simpanTransaksi(transaksiAktif, SushiLawwData.laporan);
+                transaksiController.simpanTransaksi(transaksiAktif);
                 simpanData();
                 tulisRiwayat(String.format("Transaksi #%d Rp %,.0f (stok dikurangi otomatis)",
                         transaksiAktif.getNomor(), transaksiAktif.getTotal()));
@@ -255,6 +295,13 @@ public class SushiLawwApp extends Application {
         return layout;
     }
 
+    /**
+ * Memperbarui tampilan pesanan, kebutuhan bahan, dan total harga.
+ *
+ * @param areaPesanan area untuk menampilkan pesanan
+ * @param areaBahan area untuk menampilkan kebutuhan bahan
+ * @param labelTotal label untuk menampilkan total harga
+ */
     // Menampilkan ulang rincian pesanan, kebutuhan bahan, dan total
     private void perbaruiTransaksi(TextArea areaPesanan, TextArea areaBahan, Label labelTotal) {
         if (transaksiAktif.getDaftarDetail().isEmpty()) {
@@ -278,6 +325,11 @@ public class SushiLawwApp extends Application {
         areaBahan.setText(teks);
     }
 
+    /**
+ * Membuat halaman untuk melihat dan mengelola daftar menu.
+ *
+ * @return tampilan halaman daftar menu
+ */
     // ===================== HALAMAN DAFTAR MENU =====================
     private VBox buatHalamanDaftarMenu() {
 
@@ -382,7 +434,7 @@ public class SushiLawwApp extends Application {
                 for (int i = 0; i < resepBahan.size(); i++) {
                     menuBaru.tambahBahan(resepBahan.get(i), resepTakaran.get(i));
                 }
-                SushiLawwData.daftarMenu.add(menuBaru);
+                menuController.tambahMenu(menuBaru);
                 simpanData();
 
                 tampilkanAlert(AlertType.INFORMATION, "Berhasil",
@@ -414,7 +466,7 @@ public class SushiLawwApp extends Application {
                 return;
             }
             if (konfirmasi("Yakin mau hapus menu " + menu.getNama() + "?")) {
-                SushiLawwData.daftarMenu.remove(menu);
+                menuController.hapusMenu(menu);
                 simpanData();
                 scene.setRoot(buatHalamanDaftarMenu());
             }
@@ -463,6 +515,11 @@ public class SushiLawwApp extends Application {
         return layout;
     }
 
+    /**
+ * Membuat halaman untuk mengelola dan memantau stok bahan baku.
+ *
+ * @return tampilan halaman stok bahan
+ */
     // ===================== HALAMAN STOK BAHAN =====================
     private VBox buatHalamanStokBahan() {
 
@@ -534,17 +591,19 @@ public class SushiLawwApp extends Application {
                     return;
                 }
             }
-
+ 
             try {
                 double stok = Double.parseDouble(stokText);
-                BahanBaku baru;
-                if (minimumText.isEmpty()) {
-                    baru = new BahanBaku(SushiLawwData.buatKodeBaru("B"), nama, satuan, stok);
-                } else {
-                    double minimum = Double.parseDouble(minimumText);
-                    baru = new BahanBaku(SushiLawwData.buatKodeBaru("B"), nama, satuan, stok, minimum);
-                }
-                SushiLawwData.daftarBahan.add(baru);
+                Double minimum = minimumText.isEmpty()
+                        ? null : Double.parseDouble(minimumText);
+
+                BahanBaku baru = stokController.tambahBahan(
+                        SushiLawwData.buatKodeBaru("B"),
+                        nama,
+                        satuan,
+                        stok,
+                        minimum
+                );
                 simpanData();
                 tulisRiwayat("Tambah bahan " + nama + ", stok awal " + stok + " " + satuan);
 
@@ -575,10 +634,13 @@ public class SushiLawwApp extends Application {
                 double minimum = Double.parseDouble(inputMinimum.getText().trim());
 
                 // Ubah lewat setter supaya kena validasi (Encapsulation)
-                bahan.setNama(nama);
-                bahan.setSatuan(pilihSatuan.getValue());
-                bahan.setJumlahStok(stok);
-                bahan.setStokMinimum(minimum);
+                stokController.ubahBahan(
+                        bahan,
+                        nama,
+                        pilihSatuan.getValue(),
+                        stok,
+                        minimum
+                );
                 simpanData();
                 tulisRiwayat("Ubah data " + nama + ", stok jadi " + stok + " " + bahan.getSatuan());
 
@@ -592,27 +654,33 @@ public class SushiLawwApp extends Application {
             }
         });
 
+        
         btnHapus.setOnAction(event -> {
             BahanBaku bahan = pilihBahan.getValue();
+
             if (bahan == null) {
                 tampilkanAlert(AlertType.WARNING, "Peringatan", "Pilih bahan yang mau dihapus!");
                 return;
             }
-            // Bahan yang masih dipakai resep tidak boleh dihapus
-            for (Menu m : SushiLawwData.daftarMenu) {
-                if (m.memakaiBahan(bahan)) {
-                    tampilkanAlert(AlertType.WARNING, "Tidak Bisa Dihapus",
-                            bahan.getNama() + " masih dipakai di menu " + m.getNama() + "!");
+
+            if (konfirmasi("Yakin mau hapus bahan " + bahan.getNama() + "?")) {
+                boolean berhasil = stokController.hapusBahan(bahan);
+
+                if (!berhasil) {
+                    tampilkanAlert(
+                            AlertType.WARNING,
+                            "Tidak Bisa Dihapus",
+                            bahan.getNama() + " masih digunakan dalam resep menu!"
+                    );
                     return;
                 }
-            }
-            if (konfirmasi("Yakin mau hapus bahan " + bahan.getNama() + "?")) {
-                SushiLawwData.daftarBahan.remove(bahan);
+
                 simpanData();
                 tulisRiwayat("Hapus bahan " + bahan.getNama());
                 scene.setRoot(buatHalamanStokBahan());
             }
         });
+
 
         btnReset.setOnAction(event -> scene.setRoot(buatHalamanStokBahan()));
 
@@ -656,14 +724,21 @@ public class SushiLawwApp extends Application {
 
             try {
                 double jumlah = Double.parseDouble(jumlahText);
+                
+                if (jumlah <= 0) {
+                    throw new IllegalArgumentException(
+                        "Jumlah harus lebih besar dari 0!"
+                    );
+                }
+                
                 double stokLama = bahan.getJumlahStok();
 
                 if (rbMasuk.isSelected()) {
-                    bahan.tambahStok(jumlah);
+                    stokController.tambahStok(bahan,jumlah);
                     tulisRiwayat("Stok masuk " + bahan.getNama() + " " + jumlah + " " + bahan.getSatuan()
                             + " (" + stokLama + " -> " + bahan.getJumlahStok() + ")");
                 } else {
-                    bahan.kurangiStok(jumlah);
+                    stokController.kurangiStok(bahan,jumlah);
                     tulisRiwayat("Stok keluar " + bahan.getNama() + " " + jumlah + " " + bahan.getSatuan()
                             + " (" + stokLama + " -> " + bahan.getJumlahStok() + ")");
                 }
@@ -677,7 +752,7 @@ public class SushiLawwApp extends Application {
             } catch (StokTidakCukupException e) {
                 tampilkanAlert(AlertType.ERROR, "Stok Tidak Cukup", e.getMessage());
             } catch (NumberFormatException e) {
-                tampilkanAlert(AlertType.ERROR, "Kesalahan Input", "Jumlah harus angka! (desimal pakai titik)");
+                tampilkanAlert(AlertType.ERROR, "Kesalahan Input", "Jumlah harus angka!");
             } catch (IllegalArgumentException e) {
                 tampilkanAlert(AlertType.WARNING, "Peringatan", e.getMessage());
             }
@@ -729,6 +804,11 @@ public class SushiLawwApp extends Application {
         return teks;
     }
 
+    /**
+ * Membuat halaman laporan penjualan dan rekap pendapatan.
+ *
+ * @return tampilan halaman laporan
+ */
     // ===================== HALAMAN LAPORAN =====================
     private VBox buatHalamanLaporan() {
 
@@ -815,6 +895,13 @@ public class SushiLawwApp extends Application {
         return btnKembali;
     }
 
+    /**
+ * Menampilkan pesan informasi, peringatan, atau kesalahan.
+ *
+ * @param tipe jenis pesan
+ * @param judul judul pesan
+ * @param pesan isi pesan
+ */
     // Helper method untuk menampilkan Alert (Pert. 12)
     private void tampilkanAlert(AlertType tipe, String judul, String pesan) {
         Alert alert = new Alert(tipe);
@@ -824,6 +911,12 @@ public class SushiLawwApp extends Application {
         alert.showAndWait();
     }
 
+    /**
+ * Menampilkan dialog konfirmasi kepada pengguna.
+ *
+ * @param pesan pesan konfirmasi
+ * @return true jika pengguna memilih OK
+ */
     // Alert konfirmasi, hasilnya true kalau user klik OK
     private boolean konfirmasi(String pesan) {
         Alert alert = new Alert(AlertType.CONFIRMATION);
@@ -850,6 +943,11 @@ public class SushiLawwApp extends Application {
         }
     }
 
+    /**
+ * Titik awal untuk menjalankan aplikasi SushiLaww.
+ *
+ * @param args argumen program
+ */
     public static void main(String[] args) {
         launch(args);
     }

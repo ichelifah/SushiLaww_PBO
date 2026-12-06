@@ -4,21 +4,41 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * Class LaporanPenjualan digunakan untuk menyimpan transaksi
+ * dan membuat laporan pendapatan penjualan.
+ */
 // Menyimpan semua transaksi dan membuat rekap pendapatan
 // Aggregation (Pert. 11): objek Transaksi dibuat di luar lalu dimasukkan ke sini
 public class LaporanPenjualan implements Serializable {
     private ArrayList<Transaksi> daftarTransaksi = new ArrayList<>();
 
+    /**
+ * Menambahkan transaksi ke dalam daftar laporan
+ * dan memberikan nomor transaksi secara otomatis.
+ *
+ * @param t transaksi yang akan ditambahkan
+ */
     public void tambahTransaksi(Transaksi t) {
         Transaksi.totalTransaksi++;
         t.setNomor(Transaksi.totalTransaksi);
         daftarTransaksi.add(t);
     }
 
+    /**
+ * Mengambil seluruh daftar transaksi.
+ *
+ * @return daftar transaksi penjualan
+ */
     public ArrayList<Transaksi> getDaftarTransaksi() {
         return this.daftarTransaksi;
     }
 
+    /**
+ * Menghitung total pendapatan dari seluruh transaksi.
+ *
+ * @return total pendapatan penjualan
+ */
     public double getTotalPendapatan() {
         double total = 0;
         for (Transaksi t : daftarTransaksi) {
@@ -27,6 +47,11 @@ public class LaporanPenjualan implements Serializable {
         return total;
     }
 
+    /**
+ * Mengambil daftar tanggal transaksi tanpa tanggal duplikat.
+ *
+ * @return daftar tanggal transaksi
+ */
     // Ambil tanggal-tanggal yang ada transaksinya (tidak dobel)
     public ArrayList<String> getDaftarTanggal() {
         ArrayList<String> daftarTanggal = new ArrayList<>();
@@ -38,6 +63,11 @@ public class LaporanPenjualan implements Serializable {
         return daftarTanggal;
     }
 
+    /**
+ * Menghitung dan mengelompokkan pendapatan berdasarkan tanggal.
+ *
+ * @return HashMap dengan tanggal sebagai key dan pendapatan sebagai value
+ */
     // HashMap (Pert. 10): key = tanggal, value = pendapatan di tanggal itu
     public HashMap<String, Double> getPendapatanPerTanggal() {
         HashMap<String, Double> rekap = new HashMap<>();
@@ -51,6 +81,13 @@ public class LaporanPenjualan implements Serializable {
         return rekap;
     }
 
+    /**
+ * Membuat laporan penjualan untuk tanggal tertentu,
+ * termasuk menu terjual dan total pendapatan.
+ *
+ * @param tanggal tanggal laporan yang ingin dibuat
+ * @return teks laporan penjualan harian
+ */
     public String buatLaporanHarian(String tanggal) {
         String teks = "===== LAPORAN PENJUALAN " + tanggal + " =====\n";
         int jumlah = 0;
@@ -85,6 +122,12 @@ public class LaporanPenjualan implements Serializable {
         return teks;
     }
 
+    /**
+ * Membuat rekap seluruh transaksi berdasarkan tanggal
+ * beserta jumlah transaksi dan total pendapatan.
+ *
+ * @return teks rekap seluruh penjualan
+ */
     public String buatRekapSemua() {
         String teks = "===== REKAP SEMUA TANGGAL =====\n";
         HashMap<String, Double> rekap = getPendapatanPerTanggal();
@@ -96,6 +139,9 @@ public class LaporanPenjualan implements Serializable {
         return teks;
     }
 
+    /**
+ * Menampilkan laporan penjualan ke console.
+ */
     public void tampilkanLaporan() {
         System.out.println("\n--- LAPORAN PENJUALAN ---");
         if (daftarTransaksi.isEmpty()) {
