@@ -38,7 +38,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.mycompany.sushilaww.SushiLawwApp</mainClass>
+                    <mainClass>com.mycompany.sushilaww.view.SushiLawwApp</mainClass>
                 </configuration>
             </plugin>
 
