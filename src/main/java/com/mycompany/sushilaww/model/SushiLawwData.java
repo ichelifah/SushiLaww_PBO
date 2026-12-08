@@ -88,7 +88,23 @@ public class SushiLawwData {
         }
         return null;
     }
-
+    
+    public static ArrayList<Produk> cariProdukByNama(String keyword) {
+    ArrayList<Produk> hasil = new ArrayList<>();
+    String k = keyword.toLowerCase();
+    for (Menu m : daftarMenu) {
+        if (m.getNama().toLowerCase().contains(k)) {
+            hasil.add(m);
+        }
+    }
+    for (BahanBaku b : daftarBahan) {
+        if (b.getNama().toLowerCase().contains(k)) {
+            hasil.add(b);
+        }
+    }
+    return hasil;
+}
+    
    /**
  * Mencari menu atau bahan baku berdasarkan kode produk.
  *
@@ -110,6 +126,7 @@ public class SushiLawwData {
         return null;
     }
 
+    
     /**
  * Membuat kode produk baru berdasarkan kode terbesar yang tersedia.
  *

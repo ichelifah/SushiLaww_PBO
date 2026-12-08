@@ -136,27 +136,31 @@ private static final int MAX_PORSI = 100;
         btnStokBahan.setOnAction(event -> scene.setRoot(buatHalamanStokBahan()));
         btnLaporan.setOnAction(event -> scene.setRoot(buatHalamanLaporan()));
 
-        // Cari produk berdasarkan kode
-        TextField inputKode = new TextField();
-        inputKode.setPromptText("Kode, contoh: M01 / B03");
+        TextField inputNama = new TextField();
+        inputNama.setPromptText("Nama menu / bahan, contoh: salmon");
         Button btnCari = new Button("Cari");
 
         btnCari.setOnAction(event -> {
-            String kode = inputKode.getText().trim();
-            if (kode.isEmpty()) {
-                tampilkanAlert(AlertType.WARNING, "Peringatan", "Masukkan kode dulu!");
+            String keyword = inputNama.getText().trim();
+            if (keyword.isEmpty()) {
+                tampilkanAlert(AlertType.WARNING, "Peringatan", "Masukkan nama dulu!");
                 return;
             }
-            // Tipe datanya Produk, isinya bisa Menu atau BahanBaku (Polymorphism, Pert. 7)
-            Produk hasil = SushiLawwData.cariProduk(kode);
-            if (hasil == null) {
-                tampilkanAlert(AlertType.WARNING, "Tidak Ditemukan", "Kode " + kode + " tidak ditemukan.");
+            ArrayList<Produk> hasil = SushiLawwData.cariProdukByNama(keyword);
+            if (hasil.isEmpty()) {
+                tampilkanAlert(AlertType.WARNING, "Tidak Ditemukan", "\"" + keyword + "\" tidak ditemukan.");
             } else {
-                tampilkanAlert(AlertType.INFORMATION, hasil.getJenis(), hasil.getInfo());
+                String teks = "";
+                for (Produk p : hasil) {
+                    teks = teks + "[" + p.getJenis() + "] " + p.getInfo() + "\n";
+                }
+                tampilkanAlert(AlertType.INFORMATION, "Hasil (" + hasil.size() + ")", teks);
             }
         });
+        
+                
 
-        HBox barisCari = new HBox(10, inputKode, btnCari);
+        HBox barisCari = new HBox(10, inputNama, btnCari);
         barisCari.setAlignment(Pos.CENTER);
 
         VBox layout = new VBox(
